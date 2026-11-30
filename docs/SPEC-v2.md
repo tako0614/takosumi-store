@@ -96,7 +96,13 @@ key; unbounded search/tag predicates are not part of the v2 contract.
 ## Publisher handoff
 
 The v2 publisher form and API accept `{ source: { git } }`; they do not ask for
-or emit an executable path. The browser install handoff contains only `git` and
-the suggested display name. Existing `/publish/listings` and `/tcs/v1` routes
+or emit an executable path. A repository-only listing hands off `git` and the
+suggested display name. For a listing with a reviewed module path, the Store
+page also passes that path. The link fragment can identify its public listing
+with `tcsBase` (the Store page's origin) and `tcsListing` (the listing ID).
+Takosumi reads that listing for display and offers configuration selection when
+the repository and path match. The installer still selects and reviews the
+source snapshot. Older installers can use the same Git link and ignore the
+fragment. Existing `/publish/listings` and `/tcs/v1` routes
 remain explicit legacy adapters so old clients can migrate without a silent
 schema change.

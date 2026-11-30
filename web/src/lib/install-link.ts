@@ -10,7 +10,9 @@
  * reviewed one non-root module — that module path. A listing that reviews the
  * repository root emits no `path`, which leaves the module choice to the
  * installer's own scan. The legacy v1 overload always carried a path; the
- * branch below covers both shapes.
+ * branch below covers both shapes. For a reviewed module, the catalog page
+ * can also identify the public listing so the installer can offer to scan
+ * the same repository for other configurations.
  */
 import type { Listing } from "../../../spec/listing.ts";
 import type { ListingV2 } from "../../../spec/v2/listing.ts";
@@ -18,6 +20,7 @@ import type { ListingV2 } from "../../../spec/v2/listing.ts";
 export function buildInstallUrl(
   takosOrigin: string,
   listing: Listing | ListingV2,
+  catalogPage?: URL,
 ): string {
   const base = takosOrigin.replace(/\/+$/, "");
   const url = new URL(`${base}/install`);
@@ -27,5 +30,17 @@ export function buildInstallUrl(
   }
   // name is capped at 96 chars by the parser.
   url.searchParams.set("name", listing.suggestedName.slice(0, 96));
+  if (
+    catalogPage &&
+    (catalogPage.protocol === "https:" || catalogPage.protocol === "http:") &&
+    listing.source.path &&
+    listing.source.path !== "." &&
+    listing.id === `${listing.scope}/${listing.slug}`
+  ) {
+    url.hash = new URLSearchParams({
+      tcsBase: catalogPage.origin,
+      tcsListing: listing.id,
+    }).toString();
+  }
   return url.toString();
 }

@@ -116,6 +116,46 @@ describe("install-link", () => {
     expect(prefill.name).toBe("my-app");
   });
 
+  test("a reviewed module opened from Store carries its read-only listing reference", () => {
+    const reviewed: ListingV2 = {
+      ...listing,
+      id: "tako/yurucommu",
+      scope: "tako",
+      slug: "yurucommu",
+      source: {
+        git: "https://github.com/tako0614/yurucommu.git",
+        path: "deploy/takoform",
+      },
+    };
+    const catalogPage = new URL(
+      "https://store.example.com/tako/yurucommu?lang=ja#about",
+    );
+    const url = new URL(
+      buildInstallUrl("https://takos.example.com", reviewed, catalogPage),
+    );
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      git: reviewed.source.git,
+      path: "deploy/takoform",
+      name: "my-app",
+    });
+    expect(Object.fromEntries(new URLSearchParams(url.hash.slice(1)))).toEqual({
+      tcsBase: "https://store.example.com",
+      tcsListing: "tako/yurucommu",
+    });
+    const root = new URL(
+      buildInstallUrl(
+        "https://takos.example.com",
+        {
+          ...reviewed,
+          source: { git: reviewed.source.git },
+        },
+        catalogPage,
+      ),
+    );
+    expect([...root.searchParams.keys()]).toEqual(["git", "name"]);
+    expect(root.hash).toBe("");
+  });
+
   test("builds an /install URL the real parser accepts and round-trips", () => {
     const url = buildInstallUrl("https://takos.example.com/", listing);
     expect(new URL(url).pathname).toBe("/install");
