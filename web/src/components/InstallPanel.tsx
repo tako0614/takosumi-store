@@ -47,7 +47,9 @@ export const InstallPanel: Component<{
   });
 
   const installUrl = () =>
-    origin() ? buildInstallUrl(origin(), props.listing) : "";
+    origin()
+      ? buildInstallUrl(origin(), props.listing, new URL(window.location.href))
+      : "";
 
   const cancelEdit = () => {
     if (!origin()) return;
